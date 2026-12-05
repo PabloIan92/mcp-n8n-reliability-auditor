@@ -138,3 +138,10 @@ When webhook reliability gaps are detected, the auditor recommends:
 ## License
 
 Private — part of Monetization HQ prototype series. Built by [Pablo Ian Laurino](https://github.com/PabloIan92).
+
+
+## Glama MCP Server Listing
+
+[![PabloIan92/mcp-n8n-reliability-auditor MCP server](https://glama.ai/mcp/servers/PabloIan92/mcp-n8n-reliability-auditor/badges/score.svg)](https://glama.ai/mcp/servers/PabloIan92/mcp-n8n-reliability-auditor)
+
+Browse the server's tools, check its quality score, and test it online using [MCP Inspector](https://glama.ai/mcp/inspector) on the [Glama MCP server listing](https://glama.ai/mcp/servers/PabloIan92/mcp-n8n-reliability-auditor).
