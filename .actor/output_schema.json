@@ -1,69 +1,7 @@
 {
+  "actorOutputSchemaVersion": 1,
+  "title": "n8n Reliability Auditor MCP Output",
+  "description": "This Actor operates in Standby mode as an HTTP MCP server at /mcp and returns structured reliability audit findings, score, and remediation JSON directly to MCP clients.",
   "type": "object",
-  "properties": {
-    "workflowName": { "type": "string", "description": "Name of the audited workflow" },
-    "nodeCount": { "type": "integer", "description": "Total number of nodes in the workflow" },
-    "reliabilityScore": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Overall reliability score (0-100)" },
-    "scoreMax": { "type": "integer", "const": 100, "description": "Maximum possible score" },
-    "findings": {
-      "type": "array",
-      "description": "Array of audit findings",
-      "items": {
-        "type": "object",
-        "properties": {
-          "category": { "type": "string", "enum": ["missing_retry", "webhook_no_dlq", "hardcoded_secret", "infinite_loop_risk", "missing_error_trigger"] },
-          "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
-          "deduction": { "type": "integer", "description": "Points deducted from score" },
-          "evidence": { "type": "string", "description": "Specific evidence found" },
-          "remediation": { "type": "string", "description": "Recommended fix" },
-          "nodeId": { "type": ["string", "null"], "description": "Node ID where finding was detected" },
-          "nodeName": { "type": "string", "description": "Node name where finding was detected" },
-          "type": { "type": "string", "description": "Finding subtype (e.g., self_reference, cycle_detected)" }
-        },
-        "required": ["category", "severity", "deduction", "evidence", "remediation", "nodeId", "nodeName"]
-      }
-    },
-    "remediationSummary": {
-      "type": "array",
-      "items": { "type": "string" },
-      "description": "Flat list of all remediation steps"
-    },
-    "roiRecommendation": {
-      "type": "object",
-      "properties": {
-        "reliabilityScore": { "type": "integer" },
-        "riskLevel": { "type": "string", "enum": ["low", "medium", "high"] },
-        "crossSell": {
-          "type": ["object", "null"],
-          "properties": {
-            "product": { "type": "string" },
-            "tiers": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": { "type": "string" },
-                  "priceUsd": { "type": "number" },
-                  "description": { "type": "string" }
-                },
-                "required": ["name", "priceUsd", "description"]
-              }
-            },
-            "recommendedTier": { "type": "string" },
-            "reasoning": { "type": "string" }
-          },
-          "required": ["product", "tiers", "recommendedTier", "reasoning"]
-        },
-        "estimatedMonthlyLossUsd": { "type": "number" },
-        "reasoning": { "type": "array", "items": { "type": "string" } }
-      },
-      "required": ["reliabilityScore", "riskLevel", "crossSell", "estimatedMonthlyLossUsd", "reasoning"]
-    },
-    "limitations": {
-      "type": "array",
-      "items": { "type": "string" },
-      "description": "Known limitations of this static analysis"
-    }
-  },
-  "required": ["workflowName", "nodeCount", "reliabilityScore", "scoreMax", "findings", "remediationSummary", "roiRecommendation", "limitations"]
+  "properties": {}
 }

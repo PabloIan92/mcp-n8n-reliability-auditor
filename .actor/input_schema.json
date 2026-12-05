@@ -1,33 +1,18 @@
 {
+  "title": "n8n Reliability Auditor MCP Input",
+  "description": "This Actor runs in Standby mode as an HTTP MCP server at /mcp. Connect an MCP client to the Standby URL with your Apify API token to invoke audit_n8n_workflow.",
   "type": "object",
-  "required": ["workflowJson"],
+  "schemaVersion": 1,
   "properties": {
-    "workflowJson": {
-      "type": ["string", "object"],
-      "title": "n8n Workflow JSON",
-      "description": "n8n workflow exported as JSON (object or stringified). Obtain from n8n UI: Workflow → Export → Copy JSON.",
-      "examples: [
-        {
-          "name": "Simple webhook workflow",
-          "nodes": [
-            { "id": "1", "name": "Webhook", "type": "n8n-nodes-base.webhook", "parameters": { "path": "stripe" }, "settings": {} }
-          ],
-          "connections": {}
-        }
-      ]
-    },
-    "auditMode": {
+    "mode": {
+      "title": "Server mode",
       "type": "string",
-      "enum": ["full", "security-only", "reliability-only"],
-      "default": "full",
-      "title": "Audit Mode",
-      "description": "Scope of audit. 'full' runs all checks; 'security-only' checks secrets and loop risks; 'reliability-only' checks retry, DLQ, and error triggers."
-    },
-    "includeRecommendations": {
-      "type": "boolean",
-      "default": true,
-      "title": "Include ROI Recommendations",
-      "description": "Whether to include the ROI recommendation and cross-sell for Webhook DLQ Shield in the output."
+      "description": "Keep 'standby' to expose the Streamable HTTP MCP server at /mcp.",
+      "editor": "select",
+      "default": "standby",
+      "enum": ["standby"],
+      "enumTitles": ["Standby MCP Server (/mcp)"]
     }
-  }
+  },
+  "required": []
 }
