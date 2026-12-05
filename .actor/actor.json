@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "mcp-n8n-reliability-auditor",
+  "title": "n8n Reliability Auditor MCP",
+  "description": "Static reliability audit for n8n workflow JSON — detects missing retry-on-fail, webhooks without DLQ/idempotency, hardcoded secrets, infinite loop risks, and missing error triggers. Returns structured findings, reliability score, and ROI-based cross-sell recommendation.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "webServerMcpPath": "/mcp",
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "openapi": "./openapi.json",
+  "readme": "../README.md"
+}

@@ -1,0 +1,33 @@
+{
+  "type": "object",
+  "required": ["workflowJson"],
+  "properties": {
+    "workflowJson": {
+      "type": ["string", "object"],
+      "title": "n8n Workflow JSON",
+      "description": "n8n workflow exported as JSON (object or stringified). Obtain from n8n UI: Workflow → Export → Copy JSON.",
+      "examples: [
+        {
+          "name": "Simple webhook workflow",
+          "nodes": [
+            { "id": "1", "name": "Webhook", "type": "n8n-nodes-base.webhook", "parameters": { "path": "stripe" }, "settings": {} }
+          ],
+          "connections": {}
+        }
+      ]
+    },
+    "auditMode": {
+      "type": "string",
+      "enum": ["full", "security-only", "reliability-only"],
+      "default": "full",
+      "title": "Audit Mode",
+      "description": "Scope of audit. 'full' runs all checks; 'security-only' checks secrets and loop risks; 'reliability-only' checks retry, DLQ, and error triggers."
+    },
+    "includeRecommendations": {
+      "type": "boolean",
+      "default": true,
+      "title": "Include ROI Recommendations",
+      "description": "Whether to include the ROI recommendation and cross-sell for Webhook DLQ Shield in the output."
+    }
+  }
+}

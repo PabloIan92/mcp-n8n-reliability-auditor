@@ -1,0 +1,12 @@
+{
+  "n8n-workflow-audit": {
+    "eventTitle": "n8n workflow reliability audit",
+    "eventDescription": "One successfully returned n8n workflow reliability audit with findings, score, and ROI recommendation.",
+    "eventPriceUsd": 0.05
+  },
+  "apify-actor-start": {
+    "eventTitle": "Actor start",
+    "eventDescription": "Actor cold start / initialization (no audit performed).",
+    "eventPriceUsd": 0.00005
+  }
+}
