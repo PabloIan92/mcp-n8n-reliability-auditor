@@ -180,3 +180,22 @@ test('Logic nodes (IF/Switch/Merge) not penalized for missing retry', () => {
     const retryFindings = result.findings.filter(f => f.category === 'missing_retry');
     assert.equal(retryFindings.length, 0);
 });
+
+test('Detects self-loops and multi-node cycles in exported name-keyed n8n workflows', () => {
+    const exportedWorkflow = {
+        name: 'Exported n8n Loop',
+        nodes: [
+            { id: 'uuid-1', name: 'Fetch Page', type: 'n8n-nodes-base.httpRequest', parameters: {}, settings: { retryOnFail: true } },
+            { id: 'uuid-2', name: 'Transform', type: 'n8n-nodes-base.code', parameters: {}, settings: {} },
+            { id: 'uuid-3', name: 'Self Retry', type: 'n8n-nodes-base.httpRequest', parameters: {}, settings: { retryOnFail: true } },
+        ],
+        connections: {
+            'Fetch Page': { main: [[{ node: 'Transform', type: 'main', index: 0 }]] },
+            'Transform': { main: [[{ node: 'Fetch Page', type: 'main', index: 0 }]] },
+            'Self Retry': { main: [[{ node: 'Self Retry', type: 'main', index: 0 }]] },
+        }
+    };
+    const result = auditN8nWorkflow(exportedWorkflow);
+    const loopFindings = result.findings.filter(f => f.category === 'infinite_loop_risk');
+    assert.ok(loopFindings.length >= 2, `Expected at least 2 loop findings, got ${loopFindings.length}`);
+});

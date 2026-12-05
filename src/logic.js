@@ -99,55 +99,111 @@ export function detectInfiniteLoopRisk(workflow) {
     const nodes = workflow.nodes ?? [];
     const connections = workflow.connections ?? {};
     const risks = [];
+    const seenRiskKeys = new Set();
 
-    function getConnections(nodeId) {
-        const nodeConnections = connections[nodeId] ?? {};
+    // Map both node.id and node.name to a canonical node object so both
+    // standard exported n8n workflows (name-keyed) and ID-keyed graphs work.
+    const byId = new Map();
+    const byName = new Map();
+    for (const node of nodes) {
+        if (node.id !== undefined && node.id !== null) byId.set(String(node.id), node);
+        if (node.name) byName.set(String(node.name), node);
+    }
+
+    function resolveNode(ref) {
+        if (ref === undefined || ref === null) return null;
+        const key = String(ref);
+        return byId.get(key) ?? byName.get(key) ?? null;
+    }
+
+    function canonicalKey(nodeOrRef) {
+        if (nodeOrRef && typeof nodeOrRef === 'object') {
+            return String(nodeOrRef.id ?? nodeOrRef.name);
+        }
+        const resolved = resolveNode(nodeOrRef);
+        return resolved ? String(resolved.id ?? resolved.name) : String(nodeOrRef);
+    }
+
+    function getConnectionsForNode(node) {
+        const lookupKeys = new Set();
+        if (node.id !== undefined && node.id !== null) lookupKeys.add(String(node.id));
+        if (node.name) lookupKeys.add(String(node.name));
+
         const conns = [];
-        for (const output of Object.values(nodeConnections)) {
-            for (const connArray of output ?? []) {
-                for (const conn of connArray ?? []) {
-                    conns.push(conn);
+        for (const key of lookupKeys) {
+            const nodeConnections = connections[key];
+            if (!nodeConnections || typeof nodeConnections !== 'object') continue;
+            for (const output of Object.values(nodeConnections)) {
+                for (const connArray of output ?? []) {
+                    for (const conn of connArray ?? []) {
+                        if (conn && conn.node !== undefined && conn.node !== null) {
+                            conns.push(conn);
+                        }
+                    }
                 }
             }
         }
         return conns;
     }
 
+    function addRisk(risk, dedupKey) {
+        if (!seenRiskKeys.has(dedupKey)) {
+            seenRiskKeys.add(dedupKey);
+            risks.push(risk);
+        }
+    }
+
     for (const node of nodes) {
-        for (const conn of getConnections(node.id)) {
-            if (conn.node === node.id) {
-                risks.push({
-                    nodeId: node.id,
-                    nodeName: node.name,
-                    type: 'self_reference',
-                    description: 'Node connects to itself creating potential infinite loop'
-                });
+        const selfKey = canonicalKey(node);
+        for (const conn of getConnectionsForNode(node)) {
+            const targetKey = canonicalKey(conn.node);
+            if (targetKey === selfKey) {
+                addRisk(
+                    {
+                        nodeId: node.id,
+                        nodeName: node.name,
+                        type: 'self_reference',
+                        description: 'Node connects to itself creating potential infinite loop'
+                    },
+                    `self:${selfKey}`
+                );
             }
         }
     }
 
-    function checkCycles(nodeId, path = [], visitedInPath = new Set()) {
-        if (visitedInPath.has(nodeId)) {
+    function checkCycles(node, path = [], visitedInPath = new Set()) {
+        const currentKey = canonicalKey(node);
+        if (visitedInPath.has(currentKey)) {
             return;
         }
-        visitedInPath.add(nodeId);
-        const newPath = [...path, nodeId];
-        for (const conn of getConnections(nodeId)) {
-            if (visitedInPath.has(conn.node)) {
-                risks.push({
-                    nodeId: conn.node,
-                    nodeName: nodes.find(n => n.id === conn.node)?.name ?? conn.node,
-                    type: 'cycle_detected',
-                    description: `Cycle detected: ${newPath.join(' -> ')} -> ${conn.node}`
-                });
-            } else {
-                checkCycles(conn.node, newPath, new Set(visitedInPath));
+        visitedInPath.add(currentKey);
+        const label = node.name ?? String(node.id);
+        const newPath = [...path, label];
+        for (const conn of getConnectionsForNode(node)) {
+            const targetNode = resolveNode(conn.node);
+            const targetKey = targetNode ? canonicalKey(targetNode) : String(conn.node);
+            const targetLabel = targetNode?.name ?? String(conn.node);
+            if (targetKey === currentKey) {
+                continue; // Already reported as self_reference
+            }
+            if (visitedInPath.has(targetKey)) {
+                addRisk(
+                    {
+                        nodeId: targetNode?.id ?? conn.node,
+                        nodeName: targetLabel,
+                        type: 'cycle_detected',
+                        description: `Cycle detected: ${newPath.join(' -> ')} -> ${targetLabel}`
+                    },
+                    `cycle:${[...new Set([...newPath, targetLabel])].sort().join('|')}`
+                );
+            } else if (targetNode) {
+                checkCycles(targetNode, newPath, new Set(visitedInPath));
             }
         }
     }
 
     for (const node of nodes) {
-        checkCycles(node.id);
+        checkCycles(node);
     }
 
     return risks;
