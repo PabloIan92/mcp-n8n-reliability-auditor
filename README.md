@@ -1,5 +1,8 @@
 # n8n Reliability Auditor MCP
 
+[![Apify Actor](https://img.shields.io/badge/Apify-Standby%20MCP%20Actor-08AEE9?logo=apify)](https://apify.com/pabloian92/mcp-n8n-reliability-auditor)
+[![Glama MCP Server](https://glama.ai/mcp/servers/PabloIan92/mcp-n8n-reliability-auditor/badges/score.svg)](https://glama.ai/mcp/servers/PabloIan92/mcp-n8n-reliability-auditor)
+
 Apify Standby MCP server that statically audits n8n workflow JSON for reliability risks. Returns structured findings, a 0–100 reliability score, and an ROI-based cross-sell recommendation for **Webhook DLQ Shield** ($99 Self-serve / $499 Done-For-You).
 
 ## Tools
@@ -45,7 +48,7 @@ npm start         # starts on port 3000, GET /health, POST /mcp
 {
   "mcpServers": {
     "n8n-reliability-auditor": {
-      "url": "https://YOUR-ACTOR-ID.apify.actor/mcp",
+      "url": "https://pabloian92--mcp-n8n-reliability-auditor.apify.actor/mcp",
       "headers": { "Authorization": "Bearer YOUR_APIFY_API_TOKEN" }
     }
   }

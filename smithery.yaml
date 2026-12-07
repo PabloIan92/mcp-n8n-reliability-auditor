@@ -1,23 +1,8 @@
-name: mcp-n8n-reliability-auditor
-description: Static reliability audit for n8n workflow JSON — detects missing retry-on-fail, webhooks without DLQ/idempotency, hardcoded secrets, infinite loop risks, and missing error triggers. Returns structured findings, reliability score, and ROI-based cross-sell recommendation.
-version: 0.1.0
-repository: https://github.com/PabloIan92/mcp-n8n-reliability-auditor
-author: PabloIan92
-license: Private
-keywords:
-  - mcp
-  - n8n
-  - workflow
-  - reliability
-  - audit
-  - apify
-  - standby
-server:
-  type: stdio
-  command: npx
-  args:
-    - -y
-    - mcp-n8n-reliability-auditor@latest
-  env:
-    APIFY_API_TOKEN: ${{APIFY_API_TOKEN}}
-  timeout: 30000
+# Smithery registry configuration for mcp-n8n-reliability-auditor.
+# Hosted remotely on Apify Standby (Streamable HTTP MCP) — no local build required.
+startCommand:
+  type: http
+  configSchema:
+    type: object
+    properties: {}
+  url: https://pabloian92--mcp-n8n-reliability-auditor.apify.actor/mcp
