@@ -1,5 +1,7 @@
 # n8n Reliability Auditor MCP
 
+n8n Reliability Auditor MCP is an Apify Standby MCP server that statically audits exported n8n workflow JSON offline and returns a 0-100 reliability score plus concrete fixes.
+
 Catch silent n8n workflow failures, missing webhook dead-letter queues, hardcoded API secrets, and infinite loop risks before they drop production orders. This **Apify Standby MCP server** lets **automation engineers, SaaS teams, and n8n agencies** statically audit any exported n8n workflow JSON in under 60 seconds and get a 0-100 reliability score plus concrete fixes.
 
 [Run on Apify Store](https://apify.com/pabloian92/mcp-n8n-reliability-auditor) | [GitHub Source](https://github.com/PabloIan92/mcp-n8n-reliability-auditor) | [Glama MCP Listing](https://glama.ai/mcp/servers/PabloIan92/mcp-n8n-reliability-auditor)
