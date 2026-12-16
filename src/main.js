@@ -22,12 +22,24 @@ export function createMcpServer() {
         inputSchema: {
             workflow: z.union([z.string().min(1), z.object({}).passthrough()]).describe('n8n workflow JSON object or string')
         }
-    }, async ({ workflow }) => billAndReturn('n8n-workflow-audit', auditN8nWorkflow(workflow)));
+    }, async ({ workflow }) => {
+        const workflowStr = typeof workflow === 'string' ? workflow : JSON.stringify(workflow);
+        if (workflowStr.length > 1048576) {
+            throw new Error('Workflow input exceeds 1MB size limit');
+        }
+        return billAndReturn('n8n-workflow-audit', auditN8nWorkflow(workflow));
+    });
     return server;
 }
 
 export async function startServer() {
-    await Actor.init();
+    try {
+        await Actor.init();
+    } catch (error) {
+        console.error('Actor.init() failed:', error);
+        process.exitCode = 1;
+        throw error;
+    }
     const port = Number(process.env.ACTOR_WEB_SERVER_PORT ?? 3000);
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid ACTOR_WEB_SERVER_PORT');
     const httpServer = http.createServer(async (req, res) => {
@@ -67,8 +79,12 @@ export async function startServer() {
     });
     console.log(`n8n Reliability Auditor listening on port ${port}`);
     const shutdown = async () => {
-        httpServer.close();
-        await Actor.exit();
+        try {
+            await httpServer.close();
+            await Actor.exit();
+        } catch (error) {
+            console.error('Shutdown error:', error);
+        }
     };
     process.once('SIGTERM', shutdown);
     process.once('SIGINT', shutdown);
