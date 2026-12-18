@@ -6,6 +6,8 @@ Catch silent n8n workflow failures, missing webhook dead-letter queues, hardcode
 
 [Run on Apify Store](https://apify.com/pabloian92/mcp-n8n-reliability-auditor) | [GitHub Source](https://github.com/PabloIan92/mcp-n8n-reliability-auditor) | [Glama MCP Listing](https://glama.ai/mcp/servers/PabloIan92/mcp-n8n-reliability-auditor)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-pabloian92-mcp-n8n-reliability-auditor-94f2cca0/badge.svg)](https://www.tensorblock.co/mcp/servers/github-pabloian92-mcp-n8n-reliability-auditor-94f2cca0)
+
 [![Apify Actor](https://img.shields.io/badge/Apify-Standby%20MCP%20Actor-08AEE9?logo=apify)](https://apify.com/pabloian92/mcp-n8n-reliability-auditor)
 [![Glama MCP Server](https://glama.ai/mcp/servers/PabloIan92/mcp-n8n-reliability-auditor/badges/score.svg)](https://glama.ai/mcp/servers/PabloIan92/mcp-n8n-reliability-auditor)
 
